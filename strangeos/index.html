@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StrangeOS · Linux, but strange · Strange Productions</title>
+<meta name="description" content="StrangeOS for gaming PCs and StrangeTV for the big screen. Two Linux systems from Strange Productions, both built on Ubuntu 24.04 LTS.">
+<link rel="icon" href="assets/mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@500;700&family=Syne:wght@700;800&display=swap">
+<style>
+:root {
+  --bg: #08051a;
+  --bg-2: #0f0a24;
+  --surface: #150e30;
+  --surface-2: #1e1542;
+  --edge: rgba(196, 181, 253, .14);
+  --ink: #f5f3ff;
+  --muted: #a7a1cc;
+  --cyan: #22d3ee;
+  --sky: #38bdf8;
+  --violet: #8b5cf6;
+  --pink: #ec4899;
+  --grad: linear-gradient(120deg, var(--sky), var(--violet) 52%, var(--pink));
+  --display: "Syne", "Arial Black", sans-serif;
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--body); font-size: 17px; line-height: 1.6; overflow-x: hidden;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 4px; }
+.wrap { width: min(1180px, 100% - 40px); margin-inline: auto; }
+.mono { font-family: var(--mono); }
+.eyebrow {
+  margin: 0; font-family: var(--mono); font-size: .74rem; font-weight: 700;
+  letter-spacing: .18em; text-transform: uppercase; color: var(--cyan);
+}
+.grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ---------- Header ---------- */
+.top {
+  position: sticky; top: 0; z-index: 30;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom: 1px solid var(--edge);
+}
+.top .wrap { display: flex; align-items: center; gap: 20px; min-height: 66px; flex-wrap: wrap; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--display); font-weight: 800; font-size: 1.12rem; letter-spacing: .01em; }
+.brand img { width: 32px; height: 32px; }
+.brand b { color: var(--cyan); font-weight: 800; }
+.top nav { display: flex; gap: 4px 22px; flex-wrap: wrap; margin-left: auto; }
+.top nav a { font-size: .92rem; color: var(--muted); text-decoration: none; padding: 6px 0; }
+.top nav a:hover { color: var(--ink); }
+.back {
+  font-family: var(--mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .12em;
+  text-decoration: none; color: var(--muted); border: 1px solid var(--edge); padding: 7px 12px; border-radius: 99px;
+}
+.back:hover { color: var(--ink); border-color: var(--violet); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 12px;
+  font-weight: 700; font-size: .98rem; text-decoration: none; border: 1px solid transparent; cursor: pointer;
+  transition: transform .15s ease, box-shadow .2s ease, background .2s;
+}
+.btn.primary { background: var(--grad); color: #fff; box-shadow: 0 10px 30px -10px rgba(139, 92, 246, .8); }
+.btn.primary:hover { transform: translateY(-2px); box-shadow: 0 16px 40px -10px rgba(236, 72, 153, .75); }
+.btn.ghost { background: rgba(255,255,255,.04); border-color: var(--edge); color: var(--ink); }
+.btn.ghost:hover { border-color: var(--cyan); transform: translateY(-2px); }
+.btn[aria-disabled="true"] { opacity: .6; cursor: default; transform: none !important; box-shadow: none; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+/* ---------- Hero ---------- */
+.hero { position: relative; overflow: hidden; padding: 84px 0 0; isolation: isolate; }
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -2;
+  background:
+    radial-gradient(60% 55% at 72% 38%, rgba(139, 92, 246, .32), transparent 70%),
+    radial-gradient(40% 40% at 15% 20%, rgba(56, 189, 248, .14), transparent 70%),
+    linear-gradient(var(--bg), var(--bg-2));
+}
+.hex-bg {
+  position: absolute; inset: 0; z-index: -1; opacity: .5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16zM28 64v33M0 48l-28 16M56 48l28 16' fill='none' stroke='%238b5cf6' stroke-opacity='.16'/%3E%3C/svg%3E");
+  mask-image: radial-gradient(70% 70% at 60% 30%, #000 30%, transparent 75%);
+}
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 40px; align-items: center; }
+.hero h1 {
+  margin: 18px 0 0; font-family: var(--display); font-weight: 800;
+  font-size: clamp(2.8rem, 7.2vw, 5.4rem); line-height: .96; letter-spacing: -.035em; text-wrap: balance;
+}
+.hero h1 .glitch { position: relative; display: inline-block; }
+.hero h1 .glitch::before, .hero h1 .glitch::after {
+  content: attr(data-t); position: absolute; inset: 0; pointer-events: none;
+}
+.hero h1 .glitch::before { color: var(--cyan); transform: translate(-3px, 0); clip-path: inset(0 0 60% 0); opacity: 0; animation: gl1 6s infinite steps(1); }
+.hero h1 .glitch::after { color: var(--pink); transform: translate(3px, 0); clip-path: inset(55% 0 0 0); opacity: 0; animation: gl2 6s infinite steps(1); }
+@keyframes gl1 { 0%, 91%, 100% { opacity: 0; } 92% { opacity: .9; transform: translate(-4px, -1px); } 94% { opacity: .9; transform: translate(3px, 1px); clip-path: inset(30% 0 40% 0); } 96% { opacity: 0; } }
+@keyframes gl2 { 0%, 92%, 100% { opacity: 0; } 93% { opacity: .9; transform: translate(4px, 1px); } 95% { opacity: .9; transform: translate(-3px, 0); clip-path: inset(70% 0 5% 0); } 97% { opacity: 0; } }
+.hero .lede { margin: 22px 0 0; max-width: 34em; color: var(--muted); font-size: 1.16rem; }
+.hero .lede b { color: var(--ink); font-weight: 600; }
+.hero .row { margin-top: 30px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 30px; }
+.chip {
+  font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; color: var(--muted);
+  border: 1px solid var(--edge); background: rgba(255,255,255,.03); padding: 5px 11px; border-radius: 99px;
+}
+.chip i { font-style: normal; color: var(--cyan); }
+
+.logo-stage { position: relative; display: grid; place-items: center; aspect-ratio: 1; max-width: 440px; justify-self: center; width: 100%; }
+.logo-stage .halo { position: absolute; inset: 12%; border-radius: 50%; background: radial-gradient(circle, rgba(139,92,246,.55), rgba(56,189,248,.15) 55%, transparent 70%); filter: blur(30px); animation: breathe 5s ease-in-out infinite; }
+.logo-stage .ring { position: absolute; inset: 2%; border-radius: 50%; border: 1px dashed rgba(34, 211, 238, .25); animation: spin 60s linear infinite; }
+.logo-stage .ring.b { inset: 14%; border-style: solid; border-color: rgba(236, 72, 153, .16); animation-duration: 90s; animation-direction: reverse; }
+.logo-stage .mark { position: relative; width: 66%; }
+.logo-stage .mark img { width: 100%; filter: drop-shadow(0 0 26px rgba(139, 92, 246, .6)); }
+.logo-stage .mark img.c, .logo-stage .mark img.m { position: absolute; inset: 0; opacity: 0; mix-blend-mode: screen; }
+.logo-stage .mark img.c { filter: hue-rotate(-60deg) saturate(2); animation: lg1 5s infinite steps(1); }
+.logo-stage .mark img.m { filter: hue-rotate(60deg) saturate(2); animation: lg2 5s infinite steps(1); }
+@keyframes lg1 { 0%, 88%, 100% { opacity: 0; } 89% { opacity: .7; transform: translate(-8px, 2px); clip-path: inset(10% 0 55% 0); } 91% { opacity: .7; transform: translate(6px, -2px); clip-path: inset(48% 0 20% 0); } 93% { opacity: 0; } }
+@keyframes lg2 { 0%, 89%, 100% { opacity: 0; } 90% { opacity: .7; transform: translate(8px, 0); clip-path: inset(60% 0 8% 0); } 92% { opacity: .7; transform: translate(-6px, 2px); clip-path: inset(25% 0 50% 0); } 94% { opacity: 0; } }
+@keyframes breathe { 50% { transform: scale(1.08); opacity: .8; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.horizon { position: relative; height: 180px; margin-top: 40px; perspective: 340px; overflow: hidden; }
+.horizon::before {
+  content: ""; position: absolute; left: -50%; right: -50%; top: 0; height: 2px; z-index: 1;
+  background: linear-gradient(90deg, transparent, var(--cyan) 30%, var(--cyan) 70%, transparent);
+  box-shadow: 0 0 24px 6px rgba(34, 211, 238, .45);
+}
+.horizon .floor {
+  position: absolute; left: -50%; right: -50%; top: 0; height: 200%;
+  transform-origin: 50% 0; transform: rotateX(68deg);
+  background-image:
+    linear-gradient(rgba(139, 92, 246, .55) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 92, 246, .55) 1px, transparent 1px);
+  background-size: 54px 54px;
+  animation: drive 2.6s linear infinite;
+  mask-image: linear-gradient(transparent, #000 15%, #000 60%, transparent);
+}
+@keyframes drive { to { background-position: 0 54px; } }
+
+/* ---------- Marquee strip ---------- */
+.strip { border-block: 1px solid var(--edge); background: var(--bg-2); overflow: hidden; white-space: nowrap; }
+.strip div { display: inline-block; padding: 14px 0; animation: tick 46s linear infinite; }
+.strip span { font-family: var(--mono); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding-inline: 26px; }
+.strip span::before { content: "⬡"; color: var(--violet); margin-right: 26px; }
+@keyframes tick { to { transform: translateX(-50%); } }
+
+/* ---------- Sections ---------- */
+section.block { padding: 110px 0 0; }
+.head { max-width: 760px; }
+.head h2 {
+  margin: 14px 0 0; font-family: var(--display); font-weight: 800;
+  font-size: clamp(2.1rem, 5vw, 3.4rem); line-height: 1.02; letter-spacing: -.03em; text-wrap: balance;
+}
+.head p { margin: 18px 0 0; color: var(--muted); font-size: 1.12rem; max-width: 40em; }
+
+/* Two products */
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 44px; }
+.prod {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 34px; min-height: 340px;
+  border-radius: 24px; border: 1px solid var(--edge); background: linear-gradient(160deg, var(--surface), var(--bg-2));
+  text-decoration: none; transition: transform .25s ease, border-color .25s;
+}
+.prod:hover { transform: translateY(-4px); border-color: rgba(139, 92, 246, .55); }
+.prod::after { content: ""; position: absolute; width: 380px; height: 380px; right: -140px; bottom: -160px; border-radius: 50%; filter: blur(50px); opacity: .55; z-index: 0; }
+.prod.os::after { background: var(--violet); }
+.prod.tv::after { background: var(--cyan); opacity: .35; }
+.prod > * { position: relative; z-index: 1; }
+.prod .tag { align-self: flex-start; font-family: var(--mono); font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--edge); color: var(--muted); }
+.prod h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1; letter-spacing: -.02em; }
+.prod h3 b { color: var(--cyan); font-weight: 800; }
+.prod p { margin: 0; color: var(--muted); max-width: 30em; }
+.prod ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.prod li { display: flex; gap: 10px; align-items: baseline; font-size: .96rem; }
+.prod li::before { content: ""; flex: none; width: 7px; height: 7px; transform: rotate(45deg) translateY(-2px); background: var(--grad); }
+.prod .go { margin-top: auto; font-weight: 700; color: var(--ink); display: inline-flex; gap: 8px; align-items: center; }
+.prod .go span { transition: transform .2s; }
+.prod:hover .go span { transform: translateX(5px); }
+
+/* Showcase layout */
+.show { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; margin-top: 50px; }
+.show.flip > :first-child { order: 2; }
+.features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.feat { padding: 20px; border-radius: 16px; border: 1px solid var(--edge); background: rgba(255,255,255,.025); transition: border-color .2s, background .2s; }
+.feat:hover { border-color: rgba(34, 211, 238, .4); background: rgba(34, 211, 238, .04); }
+.feat .ic { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 1.1rem; background: rgba(139, 92, 246, .16); border: 1px solid rgba(139, 92, 246, .35); }
+.feat h4 { margin: 14px 0 4px; font-size: 1.04rem; line-height: 1.25; }
+.feat p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.5; }
+
+/* Desktop mock */
+.screen {
+  position: relative; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; container-type: inline-size;
+  border: 1px solid rgba(255,255,255,.12); background: #0b0716 url("assets/wallpaper.png") center 40% / cover;
+  box-shadow: 0 40px 80px -30px rgba(139, 92, 246, .55), 0 0 0 8px #0d0a1c, 0 0 0 9px rgba(255,255,255,.08);
+}
+.win {
+  position: absolute; left: 6%; top: 8%; width: 62%; border-radius: 1.4cqw; overflow: hidden;
+  background: rgba(18, 12, 38, .92); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(6px);
+  box-shadow: 0 2cqw 5cqw rgba(0,0,0,.5); font-size: 1.7cqw;
+}
+.win .bar { display: flex; align-items: center; gap: .8cqw; padding: 1.1cqw 1.4cqw; background: rgba(255,255,255,.04); border-bottom: 1px solid rgba(255,255,255,.08); font-weight: 700; }
+.win .bar i { width: 1.1cqw; height: 1.1cqw; border-radius: 50%; background: #3a2f63; }
+.win .bar i:first-child { background: var(--pink); }
+.win .bar span { margin-left: .8cqw; }
+.win .bd { display: grid; grid-template-columns: 30% 1fr; min-height: 22cqw; }
+.win .side { padding: 1.2cqw; display: grid; align-content: start; gap: .5cqw; border-right: 1px solid rgba(255,255,255,.06); color: var(--muted); }
+.win .side b { color: var(--ink); background: rgba(139, 92, 246, .25); border-radius: .6cqw; padding: .3cqw .7cqw; font-weight: 500; }
+.win .side span { padding: .3cqw .7cqw; }
+.win .main { padding: 1.4cqw; display: grid; gap: 1cqw; align-content: start; }
+.win .lbl { font-size: 1.25cqw; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-family: var(--mono); }
+.sw { display: flex; gap: .8cqw; }
+.sw i { width: 3.4cqw; height: 3.4cqw; border-radius: .8cqw; border: 2px solid transparent; }
+.sw i.on { border-color: #fff; box-shadow: 0 0 1.2cqw rgba(255,255,255,.4); }
+.tgl { display: flex; justify-content: space-between; align-items: center; padding: .7cqw 1cqw; border-radius: .8cqw; background: rgba(255,255,255,.04); }
+.tgl u { text-decoration: none; width: 4cqw; height: 2.2cqw; border-radius: 99px; background: var(--grad); position: relative; }
+.tgl u::after { content: ""; position: absolute; right: .3cqw; top: .3cqw; width: 1.6cqw; height: 1.6cqw; border-radius: 50%; background: #fff; }
+.toast-mock {
+  position: absolute; right: 4%; top: 10%; width: 30%; padding: 1.4cqw; border-radius: 1.2cqw; font-size: 1.5cqw;
+  background: rgba(18, 12, 38, .92); border: 1px solid rgba(34, 211, 238, .4); box-shadow: 0 0 3cqw rgba(34, 211, 238, .25);
+  animation: float 6s ease-in-out infinite;
+}
+.toast-mock b { display: block; font-size: 1.7cqw; }
+.toast-mock span { color: var(--muted); }
+.toast-mock .btnm { display: inline-block; margin-top: 1cqw; padding: .5cqw 1.2cqw; border-radius: .6cqw; background: var(--grad); color: #fff; font-weight: 700; }
+@keyframes float { 50% { transform: translateY(-1cqw); } }
+.panel-mock {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 6.4cqw; display: flex; align-items: center; gap: 1.2cqw; padding: 0 1.4cqw;
+  background: rgba(10, 6, 24, .9); border-top: 1px solid rgba(255,255,255,.08); font-size: 1.5cqw;
+}
+.panel-mock img { width: 4cqw; height: 4cqw; }
+.panel-mock .app { width: 3.6cqw; height: 3.6cqw; border-radius: .9cqw; display: grid; place-items: center; font-size: 2cqw; background: rgba(255,255,255,.06); }
+.panel-mock .app.on { box-shadow: inset 0 -.35cqw 0 var(--cyan); }
+.panel-mock .clock { margin-left: auto; font-family: var(--mono); color: var(--muted); }
+
+/* iMac + TV mock */
+.tv-stage { position: relative; padding-bottom: 8%; }
+.imac { position: relative; }
+.imac .bezel { position: relative; padding: 2.2%; padding-bottom: 0; background: #e9e7ef; border-radius: 18px 18px 0 0; }
+.imac .chin { height: 13%; aspect-ratio: auto; padding: 4.2% 0; background: linear-gradient(#d9d6e0, #c9c6d2); border-radius: 0 0 18px 18px; }
+.imac .neck { width: 22%; height: 46px; margin: 0 auto; background: linear-gradient(90deg, #b9b6c2, #dedbe5, #b9b6c2); clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); }
+.imac .foot { width: 34%; height: 8px; margin: 0 auto; border-radius: 4px; background: #cfccd7; }
+.tv {
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden; container-type: inline-size; border-radius: 2px;
+  background: radial-gradient(80% 60% at 20% 0%, #24145a, transparent 60%), #0b0820; color: #fff; font-size: 1.6cqw;
+  border: 1px solid #000;
+}
+.tv .tvtop { display: flex; align-items: center; gap: 1.2cqw; padding: 2.6cqw 4cqw 1.6cqw; }
+.tv .tvtop img { width: 3.4cqw; }
+.tv .tvtop b { font-size: 2.8cqw; font-weight: 700; letter-spacing: .01em; }
+.tv .tvtop b i { font-style: normal; color: var(--cyan); }
+.tv .pill { margin-left: auto; font-size: 1.3cqw; padding: .5cqw 1.2cqw; border-radius: 99px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); color: #cfc9ee; }
+.tv .pill + .pill { margin-left: .8cqw; }
+.tv .time { font-size: 2.6cqw; font-weight: 700; margin-left: 1.4cqw; font-variant-numeric: tabular-nums; }
+.tv .lbl { padding: 0 4cqw; font-size: 1.25cqw; letter-spacing: .2em; color: #a9a3cf; font-weight: 700; }
+.tv .tiles { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 1.6cqw; padding: 1.4cqw 4cqw; }
+.tile { position: relative; aspect-ratio: auto; height: 9.6cqw; border-radius: 1.2cqw; padding: 1.4cqw; display: flex; flex-direction: column; justify-content: flex-end; font-weight: 700; font-size: 2cqw; line-height: 1.1; }
+.tile small { display: block; font-size: 1.05cqw; letter-spacing: .14em; opacity: .85; margin-bottom: .4cqw; }
+.tile em { font-style: normal; font-weight: 400; font-size: 1.1cqw; opacity: .85; margin-top: .4cqw; }
+.t-blue { background: linear-gradient(135deg, #3b49d6, #1b2aa8); }
+.t-shop { background: linear-gradient(135deg, #7c3aed, #a21caf); outline: .35cqw solid var(--cyan); outline-offset: .35cqw; box-shadow: 0 0 3cqw rgba(34, 211, 238, .55); animation: focus 3s ease-in-out infinite; }
+.t-teal { background: linear-gradient(135deg, #0f766e, #4338ca); }
+.t-red { background: linear-gradient(135deg, #ef233c, #b5101f); }
+.t-net { background: linear-gradient(135deg, #e50914, #8f0610); }
+.t-dis { background: linear-gradient(135deg, #2563eb, #1e3a8a); }
+.t-sam { background: linear-gradient(135deg, #2b3fc7, #14208a); }
+.t-gry { background: linear-gradient(135deg, #3f3f46, #18181b); }
+@keyframes focus { 50% { box-shadow: 0 0 4.5cqw rgba(34, 211, 238, .8); } }
+.tv .sets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.6cqw; padding: 1.4cqw 4cqw; }
+.tv .set { height: 6cqw; border-radius: 1cqw; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); padding: 1cqw 1.2cqw; font-size: 1.3cqw; font-weight: 700; }
+.tv .set span { display: block; font-weight: 400; color: #a9a3cf; font-size: 1.05cqw; }
+
+.phone {
+  position: absolute; right: -2%; bottom: 0; width: 26%; aspect-ratio: 9 / 18.5; border-radius: 22px; padding: 7px;
+  background: #17122c; border: 1px solid rgba(255,255,255,.16); box-shadow: -20px 30px 60px rgba(0,0,0,.6), 0 0 40px rgba(139, 92, 246, .3);
+  container-type: inline-size; transform: rotate(4deg);
+}
+.phone .ps { height: 100%; border-radius: 16px; background: linear-gradient(#140d2e, #0a0718); padding: 8cqw 7cqw; display: flex; flex-direction: column; gap: 6cqw; font-size: 6cqw; }
+.phone .ps b { font-size: 7.4cqw; }
+.phone .ps b i { font-style: normal; color: var(--cyan); }
+.phone .ask { border-radius: 4cqw; padding: 4cqw 5cqw; background: rgba(139, 92, 246, .18); border: 1px solid rgba(139, 92, 246, .5); color: #ddd6fe; font-size: 5.6cqw; }
+.phone .ans { font-size: 5cqw; color: var(--cyan); }
+.dpad { position: relative; width: 74%; aspect-ratio: 1; margin: auto auto 6cqw; border-radius: 50%; background: radial-gradient(circle, #2a2050 0 30%, #1d1640 31%); border: 1px solid rgba(255,255,255,.1); }
+.dpad::before { content: "OK"; position: absolute; inset: 34%; display: grid; place-items: center; border-radius: 50%; background: var(--grad); font-weight: 700; font-size: 6cqw; }
+.dpad i { position: absolute; width: 0; height: 0; border: 3cqw solid transparent; }
+.dpad i:nth-child(1) { left: 50%; top: 7%; transform: translateX(-50%); border-bottom-color: #c4b5fd; }
+.dpad i:nth-child(2) { left: 50%; bottom: 7%; transform: translateX(-50%); border-top-color: #c4b5fd; }
+.dpad i:nth-child(3) { top: 50%; left: 7%; transform: translateY(-50%); border-right-color: #c4b5fd; }
+.dpad i:nth-child(4) { top: 50%; right: 7%; transform: translateY(-50%); border-left-color: #c4b5fd; }
+
+/* Assistant line */
+.say { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.say span { font-size: .88rem; padding: 7px 13px; border-radius: 99px; background: rgba(34, 211, 238, .08); border: 1px solid rgba(34, 211, 238, .28); color: #bff4fb; }
+
+/* ---------- Under the hood ---------- */
+.hood { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; align-items: start; margin-top: 44px; }
+.stack { display: grid; gap: 10px; }
+.layer {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 22px; border-radius: 14px;
+  border: 1px solid var(--edge); background: rgba(255,255,255,.03);
+}
+.layer b { font-size: 1.02rem; }
+.layer span { font-family: var(--mono); font-size: .74rem; color: var(--muted); text-align: right; }
+.layer.top-l { background: linear-gradient(120deg, rgba(56,189,248,.18), rgba(139,92,246,.2) 55%, rgba(236,72,153,.2)); border-color: rgba(139, 92, 246, .5); }
+.layer.ub { border-color: rgba(233, 84, 32, .45); background: rgba(233, 84, 32, .08); }
+.layer.ub b::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #e95420; margin-right: 10px; vertical-align: 1px; }
+.layer.lx b::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #fcc624; margin-right: 10px; vertical-align: 1px; }
+.hood-copy p { color: var(--muted); margin: 0 0 16px; }
+.hood-copy p b { color: var(--ink); }
+table.spec { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .94rem; }
+.spec th, .spec td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--edge); vertical-align: top; }
+.spec thead th { font-family: var(--mono); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.spec tbody th { font-weight: 500; color: var(--muted); width: 26%; }
+.spec td { color: var(--ink); }
+.made {
+  margin-top: 26px; display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: 14px;
+  border: 1px dashed rgba(34, 211, 238, .35); background: rgba(34, 211, 238, .04); font-size: .95rem; color: var(--muted);
+}
+.made .spark { flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: rgba(34, 211, 238, .14); color: var(--cyan); font-size: 1rem; }
+.made b { color: var(--ink); }
+
+/* ---------- Get it ---------- */
+.get { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 44px; }
+.dl { display: flex; flex-direction: column; gap: 16px; padding: 30px; border-radius: 22px; border: 1px solid var(--edge); background: var(--surface); }
+.dl .t { display: flex; align-items: center; gap: 14px; }
+.dl .t img { width: 52px; }
+.dl h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 1.7rem; line-height: 1; }
+.dl h3 b { color: var(--cyan); }
+.dl .ver { font-family: var(--mono); font-size: .74rem; color: var(--muted); letter-spacing: .06em; margin-top: 4px; }
+.dl dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; font-size: .94rem; }
+.dl dt { color: var(--muted); }
+.dl dd { margin: 0; }
+.dl .note { font-size: .86rem; color: var(--muted); margin: 0; }
+.steps { counter-reset: s; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 26px; }
+.step { counter-increment: s; padding: 22px; border-radius: 16px; border: 1px solid var(--edge); }
+.step::before { content: "0" counter(s); font-family: var(--mono); font-size: .8rem; color: var(--cyan); letter-spacing: .1em; }
+.step h4 { margin: 8px 0 6px; font-size: 1.06rem; }
+.step p { margin: 0; color: var(--muted); font-size: .93rem; }
+
+/* FAQ */
+.faq { margin-top: 36px; display: grid; gap: 10px; max-width: 860px; }
+.faq details { border: 1px solid var(--edge); border-radius: 14px; background: rgba(255,255,255,.02); }
+.faq summary { cursor: pointer; list-style: none; padding: 18px 22px; font-weight: 700; display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-family: var(--mono); color: var(--cyan); transition: transform .2s; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { margin: 0; padding: 0 22px 20px; color: var(--muted); }
+
+/* CTA + footer */
+.cta {
+  position: relative; overflow: hidden; margin-top: 110px; padding: 60px 40px; border-radius: 28px; text-align: center;
+  background: radial-gradient(60% 120% at 50% 120%, rgba(139, 92, 246, .55), transparent 70%), var(--surface);
+  border: 1px solid rgba(139, 92, 246, .35);
+}
+.cta h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.02; letter-spacing: -.03em; }
+.cta p { margin: 14px auto 26px; color: var(--muted); max-width: 34em; }
+.cta .row { justify-content: center; }
+footer { margin-top: 80px; padding: 34px 0 calc(40px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--edge); color: var(--muted); font-size: .86rem; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 30px; justify-content: space-between; }
+footer a { text-decoration: none; }
+footer a:hover { color: var(--ink); }
+footer .legal { flex-basis: 100%; font-size: .78rem; opacity: .8; }
+
+/* Reveal */
+.rv { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+.rv.in { opacity: 1; transform: none; }
+
+/* Easter egg: type "strange" */
+html.strange body { animation: hue 3s linear infinite; }
+html.strange .feat, html.strange .prod, html.strange .dl { animation: wob .6s ease-in-out infinite alternate; }
+@keyframes hue { to { filter: hue-rotate(360deg); } }
+@keyframes wob { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+
+@media (max-width: 900px) {
+  .hero-grid, .show, .hood, .duo, .get { grid-template-columns: minmax(0, 1fr); }
+  .show.flip > :first-child { order: 0; }
+  .logo-stage { max-width: 300px; order: -1; }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .top nav { display: none; }
+  .back { margin-left: auto; }
+}
+@media (max-width: 560px) {
+  .features { grid-template-columns: minmax(0, 1fr); }
+  .prod, .dl { padding: 24px; }
+  .cta { padding: 44px 22px; }
+  section.block { padding-top: 80px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .rv { opacity: 1; transform: none; }
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/mark.png" alt=""><span>Strange<b>OS</b></span></a>
+    <nav aria-label="Sections">
+      <a href="#strangeos">StrangeOS</a>
+      <a href="#strangetv">StrangeTV</a>
+      <a href="#hood">Under the hood</a>
+      <a href="#get">Get it</a>
+    </nav>
+    <a class="back" href="../index.html#projects">&larr; Strange Productions</a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="hex-bg" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Strange Productions software</p>
+        <h1>Linux, but <span class="glitch grad-text" data-t="strange.">strange.</span></h1>
+        <p class="lede"><b>StrangeOS</b> turns a gaming PC into a console-and-desktop hybrid. <b>StrangeTV</b> turns a computer into a smart TV. Both are full Linux systems built on <b>Ubuntu 24.04 LTS</b>, with the strange bits added on top.</p>
+        <div class="row">
+          <a class="btn primary" href="#strangeos">Meet StrangeOS</a>
+          <a class="btn ghost" href="#strangetv">Meet StrangeTV &rarr;</a>
+        </div>
+        <div class="chips" aria-label="Highlights">
+          <span class="chip"><i>●</i> Ubuntu 24.04 LTS</span>
+          <span class="chip">Linux kernel</span>
+          <span class="chip">No snaps</span>
+          <span class="chip">Secure Boot ready</span>
+        </div>
+      </div>
+      <div class="logo-stage" aria-hidden="true">
+        <span class="halo"></span><span class="ring"></span><span class="ring b"></span>
+        <span class="mark"><img src="assets/mark.png" alt=""><img class="c" src="assets/mark.png" alt=""><img class="m" src="assets/mark.png" alt=""></span>
+      </div>
+    </div>
+    <div class="horizon" aria-hidden="true"><div class="floor"></div></div>
+  </section>
+
+  <div class="strip" aria-hidden="true"><div>
+    <span>Gaming Mode</span><span>Steam built in</span><span>Flathub app store</span><span>Phone remote</span><span>Strange Shop</span><span>Ubuntu 24.04 LTS</span><span>Signed updates</span><span>Undo button for updates</span><span>Made for the 2019 iMac</span><span>Neon by default</span>
+    <span>Gaming Mode</span><span>Steam built in</span><span>Flathub app store</span><span>Phone remote</span><span>Strange Shop</span><span>Ubuntu 24.04 LTS</span><span>Signed updates</span><span>Undo button for updates</span><span>Made for the 2019 iMac</span><span>Neon by default</span>
+  </div></div>
+
+  <!-- ============ TWO PRODUCTS ============ -->
+  <section class="block">
+    <div class="wrap">
+      <div class="head rv">
+        <p class="eyebrow">Two systems, one weird family</p>
+        <h2>Pick your screen.</h2>
+        <p>One is for the desk and the other is for the sofa. They share the same Ubuntu base, the same hexagon logo and the same refusal to look boring.</p>
+      </div>
+      <div class="duo">
+        <a class="prod os rv" href="#strangeos">
+          <span class="tag">For gaming PCs</span>
+          <h3>Strange<b>OS</b></h3>
+          <p>A light, fast desktop that becomes a game console when you want it to.</p>
+          <ul>
+            <li>Gaming Mode with Steam's big-screen interface</li>
+            <li>Steam, Lutris, Heroic and Flathub ready to go</li>
+            <li>Under 700 MB of memory when idle</li>
+          </ul>
+          <span class="go">Explore StrangeOS <span aria-hidden="true">&rarr;</span></span>
+        </a>
+        <a class="prod tv rv" href="#strangetv">
+          <span class="tag">For the big screen</span>
+          <h3>Strange<b>TV</b></h3>
+          <p>A full-screen smart TV system. Turn the computer on and you're at your apps.</p>
+          <ul>
+            <li>Netflix, YouTube, Disney+, free live TV and more</li>
+            <li>Any phone becomes the remote</li>
+            <li>Made for the 2019 iMac and its 5K screen</li>
+          </ul>
+          <span class="go">Explore StrangeTV <span aria-hidden="true">&rarr;</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STRANGEOS ============ -->
+  <section class="block" id="strangeos">
+    <div class="wrap">
+      <div class="head rv">
+        <p class="eyebrow">StrangeOS 24.04</p>
+        <h2>A desktop by day. <span class="grad-text">A console by night.</span></h2>
+        <p>StrangeOS starts as a clean, dark desktop for everyday use. Switch on Gaming Mode and it boots straight into Steam's controller-friendly interface, the same way a handheld gaming PC does. One click takes you back.</p>
+      </div>
+      <div class="show">
+        <div class="screen rv" role="img" aria-label="Illustration of the StrangeOS desktop with the settings window and the Gaming Mode notification">
+          <div class="win">
+            <div class="bar"><i></i><i></i><i></i><span>StrangeOS Settings</span></div>
+            <div class="bd">
+              <div class="side"><b>Appearance</b><span>Gaming</span><span>System</span><span>About</span></div>
+              <div class="main">
+                <span class="lbl">Colour preset</span>
+                <div class="sw">
+                  <i class="on" style="background:linear-gradient(135deg,#38bdf8,#ec4899)"></i>
+                  <i style="background:linear-gradient(135deg,#22c55e,#0ea5e9)"></i>
+                  <i style="background:linear-gradient(135deg,#f97316,#ef4444)"></i>
+                  <i style="background:linear-gradient(135deg,#facc15,#a855f7)"></i>
+                  <i style="background:linear-gradient(135deg,#e5e7eb,#6b7280)"></i>
+                  <i style="background:linear-gradient(135deg,#14b8a6,#6366f1)"></i>
+                </div>
+                <span class="lbl">Darkness</span>
+                <div class="tgl"><span>Midnight</span><u></u></div>
+                <div class="tgl"><span>Gaming Mode at start-up</span><u></u></div>
+              </div>
+            </div>
+          </div>
+          <div class="toast-mock"><b>Gaming Mode</b><span>Steam is ready. Grab a controller.</span><br><span class="btnm">Switch now</span></div>
+          <div class="panel-mock">
+            <img src="assets/mark.png" alt="">
+            <span class="app on">🗂️</span><span class="app">🦊</span><span class="app">🎮</span><span class="app">🛍️</span><span class="app">⚙️</span>
+            <span class="clock">21:47</span>
+          </div>
+        </div>
+        <div class="features">
+          <div class="feat rv"><div class="ic">🎮</div><h4>Gaming Mode</h4><p>Steam's big-screen interface runs in its own gamescope session, with FPS limits and a performance overlay.</p></div>
+          <div class="feat rv"><div class="ic">⚡</div><h4>Light on memory</h4><p>Xfce desktop, zram and trimmed background services. It idles at under 700 MB of RAM.</p></div>
+          <div class="feat rv"><div class="ic">🛍️</div><h4>Apps in one click</h4><p>Flathub is set up from the start, plus Steam, Firefox, Lutris, Heroic and ProtonUp-Qt.</p></div>
+          <div class="feat rv"><div class="ic">🎨</div><h4>Theme engine</h4><p>Six presets, your own accent colour, three darkness levels and rounded or sharp corners. Windows follow too.</p></div>
+          <div class="feat rv"><div class="ic">🟩</div><h4>NVIDIA sorted</h4><p>Picks the newest driver your card supports, works with Secure Boot, and handles laptop graphics switching.</p></div>
+          <div class="feat rv"><div class="ic">⏪</div><h4>Safe updates</h4><p>A snapshot is taken before every update, so a bad day can be rolled back from the boot menu.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STRANGETV ============ -->
+  <section class="block" id="strangetv">
+    <div class="wrap">
+      <div class="head rv">
+        <p class="eyebrow">StrangeTV 1.0</p>
+        <h2>Your computer, <span class="grad-text">now a smart TV.</span></h2>
+        <p>StrangeTV starts straight into a full-screen home made for a remote, a controller or your phone. There's no desktop to get lost in: just your apps, Continue watching and a shop full of streaming services.</p>
+      </div>
+      <div class="show flip">
+        <div class="tv-stage rv" role="img" aria-label="StrangeTV home screen on a 2019 iMac, with the phone remote in front">
+          <div class="imac">
+            <div class="bezel">
+              <div class="tv">
+                <div class="tvtop"><img src="assets/mark.png" alt=""><b>Strange<i>TV</i></b><span class="pill">Wi-Fi</span><span class="pill">🔊 60%</span><span class="time" id="tvclock">20:14</span></div>
+                <div class="lbl">YOUR APPS</div>
+                <div class="tiles">
+                  <div class="tile t-blue"><small>▶ CONTINUE WATCHING</small>Samsung TV Plus</div>
+                  <div class="tile t-shop">🛍️ Strange Shop<em>Get apps</em></div>
+                  <div class="tile t-teal">🎙️ Assistant<em>“volume 30”</em></div>
+                  <div class="tile t-red">YouTube</div>
+                </div>
+                <div class="tiles" style="grid-template-columns:repeat(4,1fr);padding-top:0">
+                  <div class="tile t-net">Netflix</div>
+                  <div class="tile t-dis">Disney+</div>
+                  <div class="tile t-sam">Pluto TV</div>
+                  <div class="tile t-gry">Tubi</div>
+                </div>
+                <div class="lbl" style="margin-top:.6cqw">SETTINGS</div>
+                <div class="sets">
+                  <div class="set">Who's watching<span>3 profiles</span></div>
+                  <div class="set">Wi-Fi<span>Connected</span></div>
+                  <div class="set">Bluetooth<span>Controllers</span></div>
+                  <div class="set">Sound<span>Volume 60%</span></div>
+                  <div class="set">Updates<span>Up to date</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="chin"></div>
+            <div class="neck"></div>
+            <div class="foot"></div>
+          </div>
+          <div class="phone" aria-hidden="true">
+            <div class="ps">
+              <b>Strange<i>TV</i> Remote</b>
+              <div class="ask">🎙️ “open Netflix”</div>
+              <div class="ans">Opening Netflix…</div>
+              <div class="dpad"><i></i><i></i><i></i><i></i></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="features">
+            <div class="feat rv"><div class="ic">🛍️</div><h4>Strange Shop</h4><p>Netflix, YouTube, Disney+, Prime Video, live TV, sports, kids and free channels. Or add any website as an app.</p></div>
+            <div class="feat rv"><div class="ic">📱</div><h4>Phone remote</h4><p>Scan the QR code on the TV and your phone is the remote: D-pad, touchpad, keyboard and volume. Up to 50 phones.</p></div>
+            <div class="feat rv"><div class="ic">👤</div><h4>Who's watching?</h4><p>Everyone gets their own apps, order, sign-ins and Continue watching. A PIN can lock apps for kids.</p></div>
+            <div class="feat rv"><div class="ic">🔄</div><h4>Updates with an undo</h4><p>Signed updates install while nothing's playing. Don't like one? Undo it from Settings.</p></div>
+          </div>
+          <div class="feat rv" style="margin-top:14px">
+            <div class="ic">🎙️</div><h4>The Assistant</h4>
+            <p>Say or type what you want, on the TV or on your phone. It runs on the TV itself, so it answers instantly and sends nothing anywhere.</p>
+            <div class="say"><span>“volume 30”</span><span>“pause”</span><span>“search YouTube for cats”</span><span>“sleep in 1 hour”</span><span>“switch to Kids”</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ UNDER THE HOOD ============ -->
+  <section class="block" id="hood">
+    <div class="wrap">
+      <div class="head rv">
+        <p class="eyebrow">Under the hood</p>
+        <h2>Strange on the outside. <span class="grad-text">Ubuntu on the inside.</span></h2>
+        <p>StrangeOS and StrangeTV are both Linux operating systems. Underneath the neon, each one is <b>Ubuntu 24.04 LTS</b>, the long-term-support release with security updates for years to come.</p>
+      </div>
+      <div class="hood">
+        <div class="stack rv" aria-label="What each system is made of, top to bottom">
+          <div class="layer top-l"><b>The strange bits</b><span>home screens, Gaming Mode,<br>Strange Shop, themes, remote</span></div>
+          <div class="layer"><b>Desktop &amp; apps</b><span>Xfce · Steam · Chrome · Flatpak</span></div>
+          <div class="layer ub"><b>Ubuntu 24.04 LTS</b><span>packages, drivers,<br>security updates</span></div>
+          <div class="layer lx"><b>Linux kernel</b><span>hardware, Wi-Fi, graphics</span></div>
+        </div>
+        <div class="hood-copy rv">
+          <p><b>Why Linux?</b> It's free, open and fast, and it runs well on older computers. A 2019 iMac that's too old for new macOS features still makes a great TV.</p>
+          <p><b>Why Ubuntu?</b> It has the widest hardware support and huge app catalogues, so Strange Productions can focus on the parts you actually see.</p>
+          <table class="spec">
+            <thead><tr><th scope="col"></th><th scope="col">StrangeOS</th><th scope="col">StrangeTV</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Based on</th><td>Ubuntu 24.04 LTS</td><td>Ubuntu 24.04 LTS</td></tr>
+              <tr><th scope="row">Interface</th><td>Xfce desktop + Gaming Mode</td><td>Full-screen TV home</td></tr>
+              <tr><th scope="row">Apps</th><td>Steam, Flathub, Firefox</td><td>Strange Shop</td></tr>
+              <tr><th scope="row">Updates</th><td>APT + Flatpak, snapshot first</td><td>Signed bundles, with undo</td></tr>
+              <tr><th scope="row">Installer</th><td>Calamares, optional encryption</td><td>Try from USB, then install</td></tr>
+            </tbody>
+          </table>
+          <div class="made">
+            <span class="spark" aria-hidden="true">✦</span>
+            <span><b>How it's made:</b> designed and directed by Strange Productions, with AI (Claude) helping write the code. We'd rather tell you than hide it.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GET IT ============ -->
+  <section class="block" id="get">
+    <div class="wrap">
+      <div class="head rv">
+        <p class="eyebrow">Get it</p>
+        <h2>Try it from a USB stick first.</h2>
+        <p>Both systems run straight from a USB stick, so you can see how they work on your computer before installing anything.</p>
+      </div>
+      <div class="get">
+        <div class="dl rv">
+          <div class="t"><img src="assets/mark.png" alt=""><div><h3>Strange<b>OS</b></h3><div class="ver">24.04 · build 20261204 · 64-bit</div></div></div>
+          <dl>
+            <dt>For</dt><dd>64-bit PCs, desktops and laptops</dd>
+            <dt>Download</dt><dd>4.4 GB ISO</dd>
+            <dt>USB stick</dt><dd>8 GB or bigger</dd>
+            <dt>Boot</dt><dd>UEFI (with Secure Boot) or older BIOS</dd>
+          </dl>
+          <a class="btn primary" href="https://www.youtube.com/@StrangeThingShorts?sub_confirmation=1" aria-disabled="true" data-soon>Download coming soon</a>
+          <p class="note">Public downloads open soon. Subscribe on YouTube to hear first.</p>
+        </div>
+        <div class="dl rv">
+          <div class="t"><img src="assets/mark.png" alt=""><div><h3>Strange<b>TV</b></h3><div class="ver">1.0 · build 20261205 · 64-bit</div></div></div>
+          <dl>
+            <dt>For</dt><dd>The 2019 iMac (made for it) and 64-bit PCs</dd>
+            <dt>Download</dt><dd>1.5 GB ISO</dd>
+            <dt>USB stick</dt><dd>4 GB or bigger</dd>
+            <dt>Remote</dt><dd>Any phone browser, or the Android app</dd>
+          </dl>
+          <a class="btn primary" href="https://www.youtube.com/@StrangeThingShorts?sub_confirmation=1" aria-disabled="true" data-soon>Download coming soon</a>
+          <p class="note">Public downloads open soon. Subscribe on YouTube to hear first.</p>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="step rv"><h4>Write the USB stick</h4><p>Use a free tool like balenaEtcher or Rufus to put the ISO on a USB stick.</p></div>
+        <div class="step rv"><h4>Start from it</h4><p>Restart and pick the USB stick. On a Mac, hold <b>Option</b> while it starts.</p></div>
+        <div class="step rv"><h4>Try, then install</h4><p>Everything works from the stick. Happy? Choose Install and it's yours.</p></div>
+      </div>
+
+      <div class="faq">
+        <details class="rv"><summary>Is it really Linux?</summary><p>Yes. Both are complete Linux systems built on Ubuntu 24.04 LTS. You get Ubuntu's drivers and security updates, with the Strange Productions interface on top.</p></details>
+        <details class="rv"><summary>Will my Windows games run on StrangeOS?</summary><p>Many will. Steam's Proton runs a huge number of Windows games on Linux, and Heroic and Lutris cover Epic, GOG and others. Games with strict anti-cheat may not work.</p></details>
+        <details class="rv"><summary>Does installing erase my computer?</summary><p>Installing replaces what's on the drive, so back up first. Running from the USB stick changes nothing, which is why we recommend trying that first.</p></details>
+        <details class="rv"><summary>Do I need a Mac for StrangeTV?</summary><p>No. It's made for the 2019 iMac, including its Wi-Fi, speakers and 5K screen, but it runs on other 64-bit computers too.</p></details>
+      </div>
+
+      <div class="cta rv">
+        <h2>Stay strange.</h2>
+        <p>StrangeOS and StrangeTV are made by Strange Productions, the people behind the movies, games and videos.</p>
+        <div class="row">
+          <a class="btn primary" href="../index.html">Visit Strange Productions</a>
+          <a class="btn ghost" href="https://www.youtube.com/@StrangeThingShorts">YouTube</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 Strange Productions</span>
+    <span><a href="../index.html">Strange Productions</a> · <a href="https://www.youtube.com/@StrangeThingShorts">YouTube</a> · <a href="https://strange-productions.itch.io">itch.io</a></span>
+    <span>Type “strange” anywhere</span>
+    <span class="legal">StrangeOS and StrangeTV are independent projects built on Ubuntu. Ubuntu is a registered trademark of Canonical Ltd. Linux is a registered trademark of Linus Torvalds. Not affiliated with or endorsed by Canonical, Apple or any streaming service shown.</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  // Reveal on scroll
+  var els = document.querySelectorAll(".rv");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    els.forEach(function (el) { io.observe(el); });
+  } else { els.forEach(function (el) { el.classList.add("in"); }); }
+
+  // Live clock on the TV mock
+  var c = document.getElementById("tvclock");
+  function tick() { var d = new Date(); c.textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+  tick(); setInterval(tick, 15000);
+
+  // "Coming soon" buttons don't navigate
+  document.querySelectorAll("[data-soon]").forEach(function (a) {
+    a.addEventListener("click", function (e) { e.preventDefault(); a.textContent = "Soon. Very soon."; setTimeout(function () { a.textContent = "Download coming soon"; }, 1800); });
+  });
+
+  // Easter egg
+  var typed = "";
+  document.addEventListener("keydown", function (e) {
+    if (e.key.length !== 1) return;
+    typed = (typed + e.key.toLowerCase()).slice(-7);
+    if (typed === "strange") { document.documentElement.classList.toggle("strange"); typed = ""; }
+  });
+})();
+</script>
+</body>
+</html>
